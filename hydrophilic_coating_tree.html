@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>親水性塗層核心文獻 · 篩選</title>
+<style>
+  :root{
+    --bg:#F7F6F2; --surface:#FFFFFF; --ink:#1C2826; --muted:#6B756F;
+    --line:#E4E2DA; --accent:#0E6E66; --accent-ink:#0B524C; --soft:#EAF0EE;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.6;font-size:15px}
+  .wrap{max-width:780px;margin:0 auto;padding:0 18px 64px}
+
+  /* header */
+  header{padding:34px 0 14px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-size:24px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13.5px;margin:0}
+
+  /* sticky filter bar */
+  .bar{position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:12px 0 10px;border-bottom:1px solid var(--line)}
+  .search{position:relative}
+  .search input{width:100%;padding:12px 40px 12px 14px;font-size:15px;
+    font-family:var(--sans);color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:10px;outline:none}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+  .search input::placeholder{color:#9aa39d}
+  .search .ico{position:absolute;right:13px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:15px;pointer-events:none}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 11px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+  .chip .n{color:var(--muted);margin-left:4px}
+  .chip:hover{border-color:var(--accent)}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip[aria-pressed="true"] .n{color:#bfe3df}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .meta-row{display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-top:11px;min-height:20px}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .count b{color:var(--accent-ink)}
+  .clear{font-family:var(--mono);font-size:12px;color:var(--accent);
+    background:none;border:none;cursor:pointer;padding:2px 0;visibility:hidden}
+  .clear:hover{text-decoration:underline}
+  .clear.show{visibility:visible}
+
+  /* list */
+  .list{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:16px 17px;display:grid;grid-template-columns:46px 1fr;gap:14px}
+  .id{font-family:var(--mono);font-size:12px;color:var(--accent);
+    border-right:1px solid var(--line);padding-right:12px;padding-top:2px}
+  .title{font-size:15.5px;font-weight:600;margin:0 0 5px;line-height:1.4}
+  .src{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:0 0 9px}
+  .why{font-size:13.5px;color:#384541;margin:0 0 11px}
+  .why b{color:var(--accent-ink);font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+  .tag{font-family:var(--mono);font-size:11px;color:var(--accent-ink);
+    background:var(--soft);padding:2px 8px;border-radius:5px}
+  .links{display:flex;flex-wrap:wrap;gap:7px}
+  .links a{font-family:var(--mono);font-size:11.5px;text-decoration:none;
+    color:var(--ink);border:1px solid var(--line);border-radius:6px;
+    padding:4px 9px;transition:border-color .12s,color .12s,background .12s}
+  .links a:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+  .links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  mark{background:#FCEFB4;color:inherit;border-radius:2px;padding:0 1px}
+
+  .empty{display:none;text-align:center;color:var(--muted);padding:40px 10px;
+    font-size:14px}
+  .empty.show{display:block}
+
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+  @media(max-width:520px){
+    .card{grid-template-columns:1fr;gap:9px}
+    .id{border-right:none;border-bottom:1px solid var(--line);
+      padding-right:0;padding-bottom:7px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">DMAIC · 文獻篩選</p>
+    <h1>親水性塗層核心文獻</h1>
+    <p class="sub">TPU／Pellethane 2363 親水塗層開發的優先閱讀清單。打關鍵字或點標籤，下方即時過濾。</p>
+  </header>
+
+  <div class="bar">
+    <div class="search">
+      <input id="q" type="search" autocomplete="off"
+        placeholder="搜尋標題、重點、期刊、標籤… 例如 PVP、benzophenone、磨耗" aria-label="搜尋文獻">
+      <span class="ico">⌕</span>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="標籤篩選"></div>
+    <div class="meta-row">
+      <span class="count" id="count"></span>
+      <button class="clear" id="clear" type="button">清除篩選</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty">沒有符合的文獻。換個關鍵字，或點「清除篩選」回到全部。</div>
+
+  <footer>共 15 篇（由 75 篇精選）· 連結指向 DOI／Google Scholar／PubMed／Google Patents</footer>
+</div>
+
+<script>
+const DATA = [
+  {id:"15", title:"UV cross-linked polyvinylpyrrolidone electrospun fibres as antibacterial surfaces",
+   src:"Maciejewska et al. · 2019 · Sci. Technol. Adv. Mater.", tags:["PVP","UV固化"],
+   why:"判斷 PVP 如何透過 UV crosslink 提升耐水洗與表面穩定性。",
+   links:[["DOI","https://doi.org/10.1080/14686996.2019.1667736"],["Google Scholar","https://scholar.google.com/scholar?q=UV+cross-linked+polyvinylpyrrolidone+electrospun+fibres+as+antibacterial+surfaces"],["PubMed","https://pubmed.ncbi.nlm.nih.gov/?term=UV+cross-linked+polyvinylpyrrolidone+electrospun+fibres+as+antibacterial+surfaces"]]},
+  {id:"23", title:"Protein Repellent, Surface-Attached Hydrogels Through Spray Coating",
+   src:"Bentley, Scherag, Brandstetter, Rühe · 2022 · Adv. Mater. Interfaces", tags:["hydrogel"],
+   why:"判斷水凝膠親水層如何以 spray coating 固定於表面並抗蛋白吸附。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=Protein+Repellent+Surface-Attached+Hydrogels+Through+Spray+Coating"],["Crossref","https://search.crossref.org/?q=Protein+Repellent+Surface-Attached+Hydrogels+Through+Spray+Coating"]]},
+  {id:"24", title:"Hydrophilic coating comprising a polyelectrolyte",
+   src:"Dias et al. · 2013 · Google Patents", tags:["專利","親水塗層"],
+   why:"親水塗層專利，需看 claims、polyelectrolyte、binder 與交聯架構。",
+   links:[["Google Patents","https://patents.google.com/?q=%22Hydrophilic+coating+comprising+a+polyelectrolyte%22"],["Google Scholar","https://scholar.google.com/scholar?q=%22Hydrophilic+coating+comprising+a+polyelectrolyte%22"]]},
+  {id:"32", title:"Surface-attached hydrogel coatings via C,H-insertion crosslinking for biomedical and bioanalytical applications",
+   src:"Prucker, Brandstetter, Rühe · 2018 · Biointerphases", tags:["Benzophenone","hydrogel","TPU"],
+   why:"C–H insertion／benzophenone 類固定化，對 TPU 低反應表面非常關鍵。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=Surface-attached+hydrogel+coatings+via+C%2CH-insertion+crosslinking+for+biomedical+and+bioanalytical+applications"],["Crossref","https://search.crossref.org/?q=Surface-attached+hydrogel+coatings+via+C%2CH-insertion+crosslinking+for+biomedical+and+bioanalytical+applications"],["PubMed","https://pubmed.ncbi.nlm.nih.gov/?term=Surface-attached+hydrogel+coatings+via+C%2CH-insertion+crosslinking"]]},
+  {id:"34", title:"Hydrophilic coating",
+   src:"Rooijmans · 2013 · Google Patents", tags:["專利","親水塗層"],
+   why:"親水塗層專利，需比對 coating composition、crosslinking、溶劑與 substrate claims。",
+   links:[["Google Patents","https://patents.google.com/?q=%22Rooijmans%22+%22Hydrophilic+coating%22"],["Google Scholar","https://scholar.google.com/scholar?q=Rooijmans+Hydrophilic+coating+patent"]]},
+  {id:"35", title:"Preparation of lubricant and antifouling medical coating on thermoplastic polyurethane",
+   src:"Diem Thuy Nguyen, C.-J. H., Yu-Hsiang Lee · 2021 · Thesis／report", tags:["TPU"],
+   why:"直接對 TPU medical coating，若能取得全文，對配方最有價值。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=%22Preparation+of+lubricant+and+antifouling+medical+coating+on+thermoplastic+polyurethane%22"],["Google Search","https://www.google.com/search?q=%22Preparation+of+lubricant+and+antifouling+medical+coating+on+thermoplastic+polyurethane%22"]]},
+  {id:"36", title:"Medical Coating on Thermoplastic Polyurethane by Sequential Deposition of Photo-crosslinkable and Bio-inspired Zwitterionic Phosphocholine Copolymers",
+   src:"Yun-Han Chiang, C.-J. H. · 2022 · Thesis／report", tags:["TPU","MPC","UV固化"],
+   why:"TPU + photo-crosslinkable + zwitterionic phosphocholine，與本案 Plan B 高性能配方高度相關。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=%22Medical+Coating+on+Thermoplastic+Polyurethane+by+Sequential+Deposition%22"],["Google Search","https://www.google.com/search?q=%22Medical+Coating+on+Thermoplastic+Polyurethane+by+Sequential+Deposition%22"]]},
+  {id:"37", title:"Deposition of Photoactive Layer on Thermoplastic Polyurethane Tubes for Photo-grafting poly(2-methacryloyloxyethyl phosphorylcholine)",
+   src:"Tran Thi Diem Trang, C.-J. H., Yu-Hsiang Lee · 2021 · Thesis／report", tags:["TPU","MPC"],
+   why:"TPU tube + photoactive layer + MPC photografting，對導管親水塗層附著最直接。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=%22Deposition+of+Photoactive+Layer+on+Thermoplastic+Polyurethane+Tubes%22"],["Google Search","https://www.google.com/search?q=%22Deposition+of+Photoactive+Layer+on+Thermoplastic+Polyurethane+Tubes%22"]]},
+  {id:"38", title:"Functional Diblock Copolymer Containing Zwitterionic Phosphocholine and Clickable Benzophenone for Medical Coating on Thermoplastic Polyurethane Catheter",
+   src:"Yu Huang, C.-J. H. · 2022 · Thesis／report", tags:["TPU","MPC","Benzophenone"],
+   why:"benzophenone + MPC diblock copolymer，直接對應 photoactive primer／anchor。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=%22Functional+Diblock+Copolymer+Containing+Zwitterionic+Phosphocholine+and+Clickable+Benzophenone%22"],["Google Search","https://www.google.com/search?q=%22Functional+Diblock+Copolymer+Containing+Zwitterionic+Phosphocholine+and+Clickable+Benzophenone%22"]]},
+  {id:"45/54", title:"Photoreactive Polymers Bearing a Zwitterionic Phosphorylcholine Group for Surface Modification of Biomaterials",
+   src:"Lin, Fukazawa, Ishihara · 2015 · ACS Appl. Mater. Interfaces", tags:["MPC"],
+   why:"photoreactive MPC polymer，支撐抗蛋白／抗細菌沾附與光固定化。",
+   links:[["DOI","https://doi.org/10.1021/acsami.5b05193"],["ACS","https://pubs.acs.org/doi/10.1021/acsami.5b05193"],["PubMed","https://pubmed.ncbi.nlm.nih.gov/26202385/"],["Google Scholar","https://scholar.google.com/scholar?q=Photoreactive+Polymers+Bearing+a+Zwitterionic+Phosphorylcholine+Group+for+Surface+Modification+of+Biomaterials"]]},
+  {id:"53", title:"Water-Soluble Photoinitiators in Biomedical Applications",
+   src:"Tomal, Ortyl · 2020 · Polymers", tags:["UV固化","光起始劑"],
+   why:"光起始劑選擇核心文獻，需抓水溶性、低毒性、光源匹配、黃變與殘留風險。",
+   links:[["DOI","https://doi.org/10.3390/polym12051073"],["MDPI","https://www.mdpi.com/2073-4360/12/5/1073"],["PubMed","https://pubmed.ncbi.nlm.nih.gov/32392892/"],["Google Scholar","https://scholar.google.com/scholar?q=Water-Soluble+Photoinitiators+in+Biomedical+Applications"]]},
+  {id:"59", title:"Photooxidation of poly(N-vinylpyrrolidone) (PVP) in the solid state and in aqueous solution",
+   src:"Hassouna, Therias, Mailhot, Gardette · 2009 · Polym. Degrad. Stab.", tags:["PVP","UV固化"],
+   why:"PVP UV 劑量與光氧化／降解風險，避免只追求高 UV dose。",
+   links:[["DOI","https://doi.org/10.1016/j.polymdegradstab.2009.09.007"],["Google Scholar","https://scholar.google.com/scholar?q=Photooxidation+of+poly%28N-vinylpyrrolidone%29+PVP+in+the+solid+state+and+in+aqueous+solution"],["Crossref","https://search.crossref.org/?q=Photooxidation+of+poly%28N-vinylpyrrolidone%29+in+the+solid+state+and+in+aqueous+solution"]]},
+  {id:"67", title:"Coating composition for a urinary catheter",
+   src:"Dias et al. · 2012 · Google Patents", tags:["專利"],
+   why:"導尿管 coating composition 專利，需看 hydrophilic polymer、supporting polymer、crosslinker 與 claims。",
+   links:[["Google Patents","https://patents.google.com/?q=%22Coating+composition+for+a+urinary+catheter%22"],["Google Scholar","https://scholar.google.com/scholar?q=%22Coating+composition+for+a+urinary+catheter%22"]]},
+  {id:"71", title:"Photoinitiating behavior of benzophenone derivatives covalently bonded tertiary amine group for UV-curing acrylate systems",
+   src:"Cheng, Zhang, Shi · 2012 · Polym. Adv. Technol.", tags:["Benzophenone","UV固化"],
+   why:"benzophenone derivative／tertiary amine 對 UV acrylate 固化與抽氫機制有參考價值。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=Photoinitiating+behavior+of+benzophenone+derivatives+covalently+bonded+tertiary+amine+group+for+UV-curing+acrylate+systems"],["Crossref","https://search.crossref.org/?q=Photoinitiating+behavior+of+benzophenone+derivatives+covalently+bonded+tertiary+amine+group+for+UV-curing+acrylate+systems"]]},
+  {id:"72", title:"Shrinkage of UV oligomers and monomers",
+   src:"Moeck, AG · 2014 · RadTech Conference", tags:["UV固化"],
+   why:"UV 固化收縮會影響附著、裂紋與 coating 應力，對耐磨耗有間接影響。",
+   links:[["Google Scholar","https://scholar.google.com/scholar?q=Shrinkage+of+UV+oligomers+and+monomers+RadTech+2014"],["Google Search","https://www.google.com/search?q=Shrinkage+of+UV+oligomers+and+monomers+RadTech+2014"]]}
+];
+
+// 標籤顯示順序
+const TAG_ORDER = ["專利","TPU","PVP","MPC","Benzophenone","UV固化","光起始劑","hydrogel","親水塗層"];
+
+const qEl = document.getElementById('q');
+const chipsEl = document.getElementById('chips');
+const listEl = document.getElementById('list');
+const emptyEl = document.getElementById('empty');
+const countEl = document.getElementById('count');
+const clearEl = document.getElementById('clear');
+const active = new Set();
+
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function hi(text,term){
+  const safe = esc(text);
+  if(!term) return safe;
+  const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+  return safe.replace(re,'<mark>$1</mark>');
+}
+
+// 建立標籤晶片（含每個標籤的數量）
+TAG_ORDER.forEach(tag=>{
+  const n = DATA.filter(d=>d.tags.includes(tag)).length;
+  const b = document.createElement('button');
+  b.className='chip'; b.type='button'; b.dataset.tag=tag;
+  b.setAttribute('aria-pressed','false');
+  b.innerHTML = tag+'<span class="n">'+n+'</span>';
+  b.addEventListener('click',()=>{
+    if(active.has(tag)){active.delete(tag);b.setAttribute('aria-pressed','false');}
+    else{active.add(tag);b.setAttribute('aria-pressed','true');}
+    render();
+  });
+  chipsEl.appendChild(b);
+});
+
+function render(){
+  const term = qEl.value.trim().toLowerCase();
+  const rows = DATA.filter(d=>{
+    const hay = (d.title+' '+d.src+' '+d.why+' '+d.tags.join(' ')).toLowerCase();
+    const okText = !term || hay.includes(term);
+    const okTags = [...active].every(t=>d.tags.includes(t)); // 多選 = 同時符合
+    return okText && okTags;
+  });
+
+  listEl.innerHTML = rows.map(d=>`
+    <article class="card">
+      <div class="id">#${d.id}</div>
+      <div>
+        <p class="title">${hi(d.title,term)}</p>
+        <p class="src">${esc(d.src)}</p>
+        <p class="why"><b>為什麼讀：</b>${hi(d.why,term)}</p>
+        <div class="tags">${d.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="links">${d.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join('')}</div>
+      </div>
+    </article>`).join('');
+
+  countEl.innerHTML = `顯示 <b>${rows.length}</b> / ${DATA.length} 篇`;
+  emptyEl.classList.toggle('show', rows.length===0);
+  clearEl.classList.toggle('show', !!term || active.size>0);
+}
+
+qEl.addEventListener('input',render);
+clearEl.addEventListener('click',()=>{
+  qEl.value=''; active.clear();
+  chipsEl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  render(); qEl.focus();
+});
+
+render();
+</script>
+</body>
+</html>
